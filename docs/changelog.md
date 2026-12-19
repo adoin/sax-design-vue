@@ -7,6 +7,9 @@ description: Releases and changes in Sax Design Vue.
 
 ## Unreleased
 
+## 2.8.6
+
+- Improve mobile documentation navigation, API layouts and nested type details. Keep picker actions and dialogs accessible on short screens.
 - Simplify Agent conversation surfaces and spacing. Keep embedded card actions visible and group plan decisions on narrow screens.
 - Button now shows a leading spinner by default and keeps trailing icons. Use `loading-type="logo"` for the brand animation.
 
