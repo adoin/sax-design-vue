@@ -46,7 +46,7 @@ PROPS:
   - name: loading
     type: Boolean
     values: 'true, false'
-    description: Keep the button content visible, show the selected loading preset, preserve its size, and prevent interaction.
+    description: Block clicks while loading. A spinner appears before the label by default.
     default: false
     link: null
     usage: '#loading'
@@ -54,9 +54,9 @@ PROPS:
       <s-button loading> Save changes </s-button>
   - name: loading-type
     type: String
-    values: 'logo, pulse, ripple, shimmer'
-    description: Choose the class-driven loading preset without changing the button markup.
-    default: logo
+    values: 'spinner, logo, pulse, ripple, shimmer'
+    description: Choose a loading indicator or surface animation.
+    default: spinner
     link: null
     usage: '#loading'
     code: >
@@ -238,7 +238,7 @@ SLOTS:
   - name: prefix
     type: slot
     values: 'null'
-    description: Place an icon before the button label. During default loading, the brand loader replaces this slot; prefix takes priority when both icon slots exist.
+    description: Icon before the label. The spinner temporarily replaces it.
     default: null
     link: null
     code: >
@@ -251,7 +251,7 @@ SLOTS:
   - name: suffix
     type: slot
     values: 'null'
-    description: Place an icon after the button label. During default loading, the brand loader replaces this slot when prefix is absent.
+    description: Icon after the label. The spinner leaves this icon in place.
     default: null
     link: null
     code: >
@@ -668,7 +668,9 @@ values:
 
 ## Loading
 
-Use `#prefix` and `#suffix` for icons before or after the label. Icons may still be passed through the default slot when no dedicated placement is needed. While `loading-type="logo"` is active, the original icon fades into the brand loader before its lead-in begins. When loading ends, the loader completes its restoration motion before fading back to the original icon. The loader uses `prefix`, or `suffix` when no prefix exists; with both slots, prefix takes priority. If neither icon slot exists, the loader keeps its centered transparent overlay. Select `pulse`, `ripple`, or `shimmer` for another surface animation. Every mode preserves button size and prevents clicks. Use `#loading` for fully custom content.
+With `loading`, a spinner appears before the label, replacing `#prefix` and keeping `#suffix`. Icon-only buttons show just the spinner. Text buttons without a prefix may grow. Set a CSS width to reserve space.
+
+Use `loading-type="logo"` for the brand animation. It replaces the prefix, then the suffix if no prefix exists, or appears centered if neither exists. Choose `pulse`, `ripple`, `shimmer` or use `#loading` for a custom overlay.
 
 <template #example>
 <button-loading />
@@ -682,13 +684,13 @@ Use `#prefix` and `#suffix` for icons before or after the label. Icons may still
 
 <template #script>
 
-@[code{55-66}](../.vuepress/components/button/loading.vue)
+@[code{55-67}](../.vuepress/components/button/loading.vue)
 
 </template>
 
 <template #style>
 
-@[code{68-104}](../.vuepress/components/button/loading.vue)
+@[code{69-105}](../.vuepress/components/button/loading.vue)
 
 </template>
 

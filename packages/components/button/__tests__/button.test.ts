@@ -21,7 +21,7 @@ const finishIconSwap = async (wrapper: ReturnType<typeof mount>) => {
 describe('Button loading presets', () => {
   it('retains the default overlay and blocks clicks until the loader is restored', async () => {
     const wrapper = mount(Button, {
-      props: { loading: true, debounce: false },
+      props: { loadingType: 'logo', loading: true, debounce: false },
       global: { stubs: { IconLoading: IconLoadingStub } },
     })
     await wrapper.setProps({ loading: false })
@@ -55,9 +55,9 @@ describe('Button loading presets', () => {
     },
   )
 
-  it('uses the brand loader by default', () => {
+  it('retains the explicit logo preset', () => {
     const wrapper = mount(Button, {
-      props: { loading: true },
+      props: { loading: true, loadingType: 'logo' },
       slots: { default: 'Save changes' },
       global: { stubs: { IconLoading: true } },
     })
@@ -70,6 +70,7 @@ describe('Button loading presets', () => {
 
   it('renders icon content in dedicated prefix and suffix slots', () => {
     const wrapper = mount(Button, {
+      props: { loadingType: 'logo' },
       slots: {
         prefix: '<span data-icon="prefix">Prefix icon</span>',
         default: 'Save changes',
@@ -84,8 +85,9 @@ describe('Button loading presets', () => {
     )
   })
 
-  it('uses the prefix slot for the default brand loader when both icon slots exist', async () => {
+  it('uses the prefix slot for the brand loader when both icon slots exist', async () => {
     const wrapper = mount(Button, {
+      props: { loadingType: 'logo' },
       slots: {
         prefix: '<span data-icon="prefix">Prefix icon</span>',
         default: 'Save changes',
@@ -114,9 +116,10 @@ describe('Button loading presets', () => {
   })
 
   it.each(['prefix', 'suffix'] as const)(
-    'uses the only %s slot for the default brand loader',
+    'uses the only %s slot for the brand loader',
     async (slotName) => {
       const wrapper = mount(Button, {
+        props: { loadingType: 'logo' },
         slots: {
           default: 'Save changes',
           [slotName]: `<span>${slotName} icon</span>`,
@@ -140,6 +143,7 @@ describe('Button loading presets', () => {
 
   it('cross-fades before the brand lead-in and waits for restoration before switching back', async () => {
     const wrapper = mount(Button, {
+      props: { loadingType: 'logo' },
       slots: {
         prefix: '<span>Prefix icon</span>',
         default: 'Save changes',
@@ -180,7 +184,7 @@ describe('Button loading presets', () => {
     )
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
     const wrapper = mount(Button, {
-      props: { loading: true },
+      props: { loading: true, loadingType: 'logo' },
       slots: {
         prefix: '<span>Prefix icon</span>',
         default: 'Save changes',
@@ -218,6 +222,7 @@ describe('Button loading presets', () => {
       })),
     )
     const wrapper = mount(Button, {
+      props: { loadingType: 'logo' },
       slots: {
         prefix: '<span>Prefix icon</span>',
         default: 'Save changes',
@@ -231,6 +236,37 @@ describe('Button loading presets', () => {
     expect(
       wrapper.get('.t-icon[data-icon="loading"]').attributes('data-active'),
     ).toBe('true')
+  })
+
+  it.each([{}, { prefix: 'Save' }, { suffix: 'Next' }])(
+    'places the default spinner before the label with %o',
+    async (slots) => {
+      const wrapper = mount(Button, {
+        props: { loading: true },
+        slots: { default: 'Submit', ...slots },
+      })
+      const content = wrapper.get('.s-button__content')
+      expect(content.element.firstChild).toBe(
+        wrapper.get('.s-button__spinner').element,
+      )
+      expect(content.text()).toBe(`Submit${slots.suffix || ''}`)
+      expect(wrapper.find('.s-button__loading').exists()).toBe(false)
+      expect(wrapper.attributes('aria-busy')).toBe('true')
+      await wrapper.setProps({ loading: false })
+      expect(content.text()).toBe(
+        `${slots.prefix || ''}Submit${slots.suffix || ''}`,
+      )
+      expect(wrapper.attributes('disabled')).toBeUndefined()
+    },
+  )
+
+  it('shows just the spinner in an icon button', () => {
+    const wrapper = mount(Button, {
+      props: { icon: true, loading: true },
+      slots: { default: '+', suffix: 'Next' },
+    })
+    expect(wrapper.text()).toBe('')
+    expect(wrapper.findAll('.s-button__spinner')).toHaveLength(1)
   })
 
   it('keeps icon slots and the loading overlay for non-default presets', () => {
@@ -386,7 +422,7 @@ describe('Button semantic defaults', () => {
     expect(wrapper.props()).toMatchObject({
       ripple: 'glow',
       type: 'solid',
-      loadingType: 'logo',
+      loadingType: 'spinner',
       size: 'medium',
     })
     vi.spyOn(wrapper.element, 'getBoundingClientRect').mockReturnValue({

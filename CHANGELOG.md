@@ -2,6 +2,9 @@
 
 ### Unreleased
 
+- Simplify Agent conversation surfaces and spacing. Keep embedded card actions visible and group plan decisions on narrow screens.
+- Button now shows a leading spinner by default and keeps trailing icons. Use `loading-type="logo"` for the brand animation.
+
 ### 2.8.5 — 2026-10-28
 
 - Soften Button loading content and existing outline/relief borders while retaining loading indicators and interaction guards.

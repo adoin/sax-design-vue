@@ -299,6 +299,21 @@
     }
   }
 
+  @include e(spinner) {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 1.1em;
+    height: 1.1em;
+    border: 0.14em solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: sax-button-spin 0.75s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
   @include e(loading) {
     position: absolute;
     inset: 0;
@@ -718,6 +733,12 @@
   pointer-events: auto;
   > * {
     pointer-events: none;
+  }
+}
+
+@keyframes sax-button-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 

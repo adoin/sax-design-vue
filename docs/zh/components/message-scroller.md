@@ -106,6 +106,34 @@ EXPOSES:
 
 <card>
 
+## 对话与计划确认
+
+把计划卡放进助手消息，输入框放在滚动区下方。展开计划查看全部任务，批准或拒绝后可以继续补充消息。示例只在本页保存消息和附件名称。
+
+<template #example><message-scroller-conversation-zh /></template>
+
+<template #template>
+
+@[code{40-66}](../../.vuepress/components/message-scroller/conversation-zh.vue)
+
+</template>
+
+<template #script>
+
+@[code{1-38}](../../.vuepress/components/message-scroller/conversation-zh.vue)
+
+</template>
+
+<template #style>
+
+@[code{68-75}](../../.vuepress/components/message-scroller/conversation-zh.vue)
+
+</template>
+
+</card>
+
+<card>
+
 ## 基础用法
 
 在底部附近时，新内容跟随视口。向上阅读历史不会被拉回底部。向直接消息子项前面插入更早记录时会保留视口位置。悬浮向下箭头返回最新消息，圆点提示未读内容。

@@ -7,6 +7,9 @@ description: Releases and changes in Sax Design Vue.
 
 ## Unreleased
 
+- Simplify Agent conversation surfaces and spacing. Keep embedded card actions visible and group plan decisions on narrow screens.
+- Button now shows a leading spinner by default and keeps trailing icons. Use `loading-type="logo"` for the brand animation.
+
 ## 2.8.5
 
 - Fade Button content and existing outline/relief borders while loading.

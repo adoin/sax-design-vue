@@ -56,9 +56,10 @@
 import { shallowRef } from 'vue'
 
 const loading = shallowRef(true)
-const loadingTypes = ['logo', 'pulse', 'ripple', 'shimmer'] as const
+const loadingTypes = ['spinner', 'logo', 'pulse', 'ripple', 'shimmer'] as const
 const labels = {
-  logo: 'Brand mark (default)',
+  spinner: 'Leading spinner (default)',
+  logo: 'Brand mark',
   pulse: 'Pulse rail',
   ripple: 'Double pulse wave',
   shimmer: 'Surface shimmer',

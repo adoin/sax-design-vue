@@ -18,6 +18,7 @@ export const buttonTypes = [
 export const buttonSizes = ['xl', 'large', 'medium', 'small', 'mini'] as const
 
 export const buttonLoadingTypes = [
+  'spinner',
   'logo',
   'pulse',
   'ripple',
@@ -93,19 +94,19 @@ export const buttonProps = buildProps({
   },
 
   /**
-   * @description Show a non-blocking loading rail while preserving the button content and preventing interaction.
+   * @description Show a loading indicator and prevent interaction.
    */
   loading: { type: Boolean },
 
   /**
-   * @description Select the loading visual preset. All presets share the same markup and only switch state classes.
-   * @enum `logo` | `pulse` | `ripple` | `shimmer`
-   * @default 'logo'
+   * @description Select the loading visual preset.
+   * @enum `spinner` | `logo` | `pulse` | `ripple` | `shimmer`
+   * @default 'spinner'
    */
   loadingType: {
     type: String,
     values: [...buttonLoadingTypes, 'default'] as const,
-    default: 'logo',
+    default: 'spinner',
   },
 
   /**

@@ -158,14 +158,13 @@
 .s-agent-surface {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   margin: 0;
-  padding: 20px;
+  padding: 16px;
   min-width: 0;
   box-sizing: border-box;
   border-radius: var(--sax-radius-lg);
-  box-shadow: var(--sax-box-shadow);
-  background: #{getColor(background)};
+  background: #{getColor(text, 0.035)};
   color: #{getColor(text)};
   font-size: 14px;
   line-height: 1.6;
@@ -183,7 +182,7 @@
     font-size: 15px;
   }
   .s-agent-surface {
-    box-shadow: none;
+    background: transparent;
     padding: 0;
   }
 }
@@ -471,32 +470,42 @@ button.s-agent-heading {
 }
 .s-agent-message {
   display: flex;
-  gap: 14px;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
-  padding: 16px;
   color: #{getColor(text)};
+  font-size: 14px;
   line-height: 1.7;
-  border-radius: var(--sax-radius-lg);
-}
-.s-agent-message.is-user {
-  background: #{getColor(primary, 0.06)};
+  --s-agent-avatar-size: 30px;
 }
 .s-agent-message-avatar {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: var(--s-agent-avatar-size);
+  height: var(--s-agent-avatar-size);
+  flex: 0 0 var(--s-agent-avatar-size);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #{getColor(primary, 0.1)};
   color: #{getColor(primary)};
-  border-radius: var(--sax-radius);
+  border-radius: var(--sax-radius-circle);
   font-size: 12px;
   font-weight: 650;
 }
 .s-agent-message-body {
-  margin-block: 8px;
+  margin-block: 3px;
   overflow-wrap: anywhere;
+
+  > .s-agent-surface,
+  > .s-reasoning-steps {
+    margin-block: 12px;
+    &:first-child {
+      margin-block-start: 0;
+    }
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
 }
 .s-agent-time-toggle {
   border-radius: var(--sax-radius);
@@ -582,7 +591,6 @@ button.s-agent-heading {
     flex-wrap: wrap;
   }
   .s-agent-message {
-    padding: 10px;
     gap: 8px;
   }
 }
@@ -672,9 +680,15 @@ button.s-agent-heading {
   background: #{getColor(text, 0.04)};
 }
 .s-chat-input.s-agent-surface {
-  padding: 6px;
+  padding: 8px;
   gap: 8px;
-  border-radius: var(--sax-radius-pill);
+  border-radius: var(--sax-radius-lg);
+  background: #{getColor(text, 0.045)};
+  transition: background-color var(--sax-motion-duration-fast);
+
+  &:focus-within {
+    background: #{getColor(primary, 0.065)};
+  }
 }
 .s-agent-composer-row {
   display: flex;
@@ -791,12 +805,6 @@ button.s-agent-heading {
   width: 100%;
   align-items: flex-start;
 }
-.s-agent-message {
-  padding: 0;
-  gap: 10px;
-  align-items: flex-end;
-  font-size: 14px;
-}
 .s-agent-message.is-user {
   justify-content: flex-end;
   background: transparent;
@@ -806,20 +814,10 @@ button.s-agent-heading {
   max-width: 85%;
 }
 .s-agent-message.is-user .s-agent-message-body {
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-radius: var(--sax-radius-lg);
   background: #{getColor(primary, 0.08)};
   margin: 0;
-}
-.s-agent-message-avatar {
-  width: 30px;
-  height: 30px;
-  flex-basis: 30px;
-  border-radius: var(--sax-radius-circle);
-  overflow: hidden;
-}
-.s-agent-message-body {
-  margin: 4px 0;
 }
 .s-agent-message-body.is-time-interactive {
   cursor: pointer;
@@ -827,16 +825,16 @@ button.s-agent-heading {
 .s-agent-message-body.is-time-interactive:focus-visible {
   background: #{getColor(primary, 0.04)};
 }
-.s-agent-message time {
+.s-agent-message > .s-agent-grow > time {
   display: block;
   padding: 4px 10px 0;
   font-size: 11px;
 }
-.s-agent-message .s-agent-actions {
+.s-agent-message > .s-agent-grow > .s-agent-actions {
   gap: 2px;
   margin-top: 4px;
 }
-.s-agent-message header strong {
+.s-agent-message > .s-agent-grow > header strong {
   font-size: 12px;
 }
 .s-agent-time-toggle {
@@ -846,14 +844,13 @@ button.s-agent-heading {
 .s-message-scroller {
   position: relative;
   border-radius: var(--sax-radius-lg);
-  box-shadow: var(--sax-box-shadow);
   overflow: hidden;
 }
 .s-message-scroller .s-agent-viewport {
-  padding: 18px 20px;
+  padding: 8px 12px;
 }
 .s-message-scroller .s-agent-transcript {
-  gap: 28px;
+  gap: 16px;
 }
 .s-message-scroller .s-agent-scroll-controls {
   position: absolute;
@@ -950,12 +947,9 @@ button.s-agent-heading {
   font-size: 15px;
 }
 .s-agent-plan-tasks {
-  background: #{getColor(text, 0.035)};
-  border-radius: var(--sax-radius);
   padding: 12px;
-  box-shadow:
-    inset 0 2px 6px #{getColor(text, 0.07)},
-    inset 0 1px 2px #{getColor(text, 0.035)};
+  border-radius: var(--sax-radius);
+  background: #{getColor(background, 0.72)};
 }
 .s-agent-plan-tasks .s-task-list {
   background: transparent;
@@ -969,6 +963,9 @@ button.s-agent-heading {
 .s-plan-card > .s-agent-actions,
 .s-question-card > .s-agent-actions {
   justify-content: flex-end;
+  > .s-button {
+    margin: 0;
+  }
 }
 .s-agent-option {
   position: relative;
@@ -1199,9 +1196,6 @@ button.s-agent-heading {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
 }
 
-.s-chat-input.is-expanded {
-  border-radius: var(--sax-radius-lg);
-}
 .s-chat-input__attachments {
   display: flex;
   gap: 8px;
@@ -1252,9 +1246,6 @@ button.s-agent-heading {
   font-size: 12px;
   padding: 0 8px;
   color: #{getColor(danger)};
-}
-.s-chat-input:has(.s-chat-input__voice-error) {
-  border-radius: var(--sax-radius-lg);
 }
 
 .s-chat-input .s-chat-input__tools {
@@ -1321,6 +1312,12 @@ button.s-agent-heading {
   }
   .s-chat-input .s-agent-composer-row > .s-button:last-child {
     order: 2;
+  }
+  .s-chat-input .s-agent-composer-row:has(.s-chat-input__tools:empty) {
+    flex-wrap: nowrap;
+    > .s-textarea {
+      flex-basis: 0;
+    }
   }
 }
 
@@ -1558,8 +1555,14 @@ button.s-agent-heading {
   margin-top: 8px;
 }
 
-.s-plan-card__footer {
+.s-plan-card__choices {
+  display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  > .s-button {
+    margin: 0;
+  }
 }
 .s-plan-card__auto-approve {
   display: inline-flex;
@@ -1723,9 +1726,6 @@ button.s-agent-heading {
   }
 }
 
-.s-agent-message {
-  align-items: flex-start;
-}
 .s-agent-message.is-user > .s-agent-message-avatar {
   order: 1;
 }
@@ -1757,12 +1757,12 @@ button.s-agent-heading {
 }
 .s-message-scroller__virtual .s-vl__window {
   border-radius: var(--sax-radius-lg);
-  background: #{getColor(background)};
+  background: transparent;
   outline: none;
   overflow-anchor: none;
 }
 .s-message-scroller__item {
-  padding: 6px 12px;
+  padding: 8px 12px;
   box-sizing: border-box;
 }
 .s-message-scroller.is-away-top .s-message-scroller__virtual .s-vl__window {
@@ -1798,10 +1798,10 @@ button.s-agent-heading {
   background: #{getColor(primary, 0.025)};
 }
 
-.s-agent-message.is-user .s-agent-actions {
+.s-agent-message.is-user > .s-agent-grow > .s-agent-actions {
   justify-content: flex-end;
 }
-.s-agent-message .s-agent-actions .s-button {
+.s-agent-message > .s-agent-grow > .s-agent-actions .s-button {
   margin: 0;
   width: 32px;
   height: 32px;
@@ -1819,21 +1819,24 @@ button.s-agent-heading {
     background: #{getColor(primary, 0.1)};
   }
 }
-.s-message-scroller .s-agent-message .s-agent-actions {
+.s-message-scroller .s-agent-message > .s-agent-grow > .s-agent-actions {
   opacity: 0;
   pointer-events: none;
 }
-.s-message-scroller .s-agent-message:hover .s-agent-actions,
-.s-message-scroller .s-agent-message:focus-within .s-agent-actions {
+.s-message-scroller .s-agent-message:hover > .s-agent-grow > .s-agent-actions,
+.s-message-scroller
+  .s-agent-message:focus-within
+  > .s-agent-grow
+  > .s-agent-actions {
   opacity: 1;
   pointer-events: auto;
 }
 @media (hover: none), (pointer: coarse) {
-  .s-message-scroller .s-agent-message .s-agent-actions {
+  .s-message-scroller .s-agent-message > .s-agent-grow > .s-agent-actions {
     opacity: 1;
     pointer-events: auto;
   }
-  .s-agent-message .s-agent-actions .s-button {
+  .s-agent-message > .s-agent-grow > .s-agent-actions .s-button {
     width: 44px;
     height: 44px;
   }

@@ -210,8 +210,8 @@ const downloadPlan = () => {
           aria-hidden="true"
         />
       </button>
-      <template v-if="status === 'pending'"
-        ><SButton
+      <div v-if="status === 'pending'" class="s-plan-card__choices">
+        <SButton
           shape="rounded"
           :disabled="disabled || settled"
           @click="decide('approve')"
@@ -222,8 +222,8 @@ const downloadPlan = () => {
           :disabled="disabled || settled"
           @click="decide('reject')"
           >{{ t('vs.agent.reject') }}</SButton
-        ></template
-      >
+        >
+      </div>
       <Transition name="s-plan-card-decision" mode="out-in">
         <span
           v-if="status !== 'pending'"

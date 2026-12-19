@@ -106,6 +106,34 @@ EXPOSES:
 
 <card>
 
+## Conversation and plan review
+
+Place the plan in the assistant message and keep the composer below the scroll area. Expand the plan, approve or reject it, then send a follow-up. Messages and attachment names stay on this page.
+
+<template #example><message-scroller-conversation /></template>
+
+<template #template>
+
+@[code{44-70}](../.vuepress/components/message-scroller/conversation.vue)
+
+</template>
+
+<template #script>
+
+@[code{1-42}](../.vuepress/components/message-scroller/conversation.vue)
+
+</template>
+
+<template #style>
+
+@[code{72-79}](../.vuepress/components/message-scroller/conversation.vue)
+
+</template>
+
+</card>
+
+<card>
+
 ## Default
 
 New content follows the viewport while you are near the bottom. Scroll upward to read history without being pulled down. Prepending earlier direct message children preserves the viewport position. The floating down arrow returns to the latest message; a dot indicates unread content.

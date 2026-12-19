@@ -46,7 +46,7 @@ PROPS:
   - name: loading
     type: Boolean
     values: 'true, false'
-    description: 保留按钮原内容，展示所选加载动效，保持尺寸稳定，并阻止交互。
+    description: 加载时阻止点击，默认在文字前显示转圈。
     default: false
     link: null
     usage: '#loading'
@@ -54,9 +54,9 @@ PROPS:
       <s-button loading> 保存更改 </s-button>
   - name: loading-type
     type: String
-    values: 'logo, pulse, ripple, shimmer'
-    description: 通过状态 class 选择加载动效，不改变按钮 DOM 结构。
-    default: logo
+    values: 'spinner, logo, pulse, ripple, shimmer'
+    description: 选择加载指示器或按钮表面动效。
+    default: spinner
     link: null
     usage: '#loading'
     code: >
@@ -238,7 +238,7 @@ SLOTS:
   - name: prefix
     type: slot
     values: 'null'
-    description: 在按钮文字前放置图标。默认加载态会用品牌加载图标替换该插槽；两个图标插槽同时存在时优先使用 prefix。
+    description: 文字前的图标。默认转圈会暂时替换它。
     default: null
     link: null
     code: >
@@ -251,7 +251,7 @@ SLOTS:
   - name: suffix
     type: slot
     values: 'null'
-    description: 在按钮文字后放置图标。默认加载态仅在没有 prefix 时用品牌加载图标替换该插槽。
+    description: 文字后的图标。默认转圈保留该图标。
     default: null
     link: null
     code: >
@@ -670,9 +670,9 @@ Button 保留五档尺寸，其中与其他组件共用的 `small`、`medium`、
 
 ## 加载
 
-使用 `#prefix` 与 `#suffix` 分别放置文字前后的图标；不需要专用位置时，仍可把图标直接放在默认插槽。启用 `loading-type="logo"` 后，原图标会先淡出、品牌加载图标淡入，随后才播放前摇；结束加载时则先完整播放后摇并恢复，再淡回原图标。品牌加载图标优先使用 `prefix`；没有 `prefix` 时使用 `suffix`，两个插槽同时存在时以前者为准。
+设置 `loading` 后，转圈显示在文字前，有 `#prefix` 时替换前置图标，保留 `#suffix`。纯图标按钮只显示转圈。没有前置图标的文字按钮会随转圈变宽，需要固定宽度时可设置 `width`。
 
-两个图标插槽都没有时，加载图标继续显示在居中的透明覆盖层。也可选择 `pulse`（呼吸光轨）、`ripple`（双层脉冲波）或 `shimmer`（流光扫描）。所有模式都会保持按钮尺寸并阻止点击；完全自定义时使用 `#loading` 插槽。
+使用 `loading-type="logo"` 可切换为品牌动效，优先替换前置图标，其次是后置图标，均未设置时居中显示。也可选择 `pulse`、`ripple`、`shimmer` 或通过 `#loading` 自定义覆盖层。
 
 <template #example>
 <button-zh-loading />
@@ -686,13 +686,13 @@ Button 保留五档尺寸，其中与其他组件共用的 `small`、`medium`、
 
 <template #script>
 
-@[code{55-66}](../../.vuepress/components/button-zh/loading.vue)
+@[code{55-67}](../../.vuepress/components/button-zh/loading.vue)
 
 </template>
 
 <template #style>
 
-@[code{68-104}](../../.vuepress/components/button-zh/loading.vue)
+@[code{69-105}](../../.vuepress/components/button-zh/loading.vue)
 
 </template>
 

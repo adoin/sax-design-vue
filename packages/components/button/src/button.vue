@@ -9,8 +9,9 @@
     @pointerdown="mouseDown"
   >
     <div :class="ns.e('content')">
+      <span v-if="showSpinner" :class="ns.e('spinner')" aria-hidden="true" />
       <span
-        v-if="$slots.prefix"
+        v-else-if="$slots.prefix"
         :class="[
           ns.e('prefix'),
           inlineLoadingPlacement === 'prefix' && 't-icon-swap',
@@ -42,10 +43,10 @@
         />
       </span>
 
-      <slot />
+      <slot v-if="!showSpinner || !props.icon" />
 
       <span
-        v-if="$slots.suffix"
+        v-if="$slots.suffix && (!showSpinner || !props.icon)"
         :class="[
           ns.e('suffix'),
           inlineLoadingPlacement === 'suffix' && 't-icon-swap',
@@ -90,6 +91,7 @@
         v-if="
           overlayLoaderShown ||
           (props.loading &&
+            !showSpinner &&
             ($slots.loading ||
               props.loadingType !== 'default' ||
               (!$slots.prefix && !$slots.suffix)))
@@ -110,7 +112,6 @@
 </template>
 
 <script lang="ts" setup>
-import { resolveVisualEnumProps } from '@vuesax-alpha/utils'
 import {
   computed,
   onBeforeUnmount,
@@ -120,6 +121,16 @@ import {
   watch,
 } from 'vue'
 import {
+  clearRipples,
+  getVsColor,
+  resolveVisualEnumProps,
+  ripple,
+  rippleCut,
+  rippleGlow,
+  rippleReverse,
+  rippleRing,
+} from '@vuesax-alpha/utils'
+import {
   useColor,
   useGlobalComponentProps,
   useNamespace,
@@ -127,15 +138,6 @@ import {
   useSize,
   useVuesaxBaseComponent,
 } from '@vuesax-alpha/hooks'
-import {
-  clearRipples,
-  getVsColor,
-  ripple,
-  rippleCut,
-  rippleRing,
-  rippleGlow,
-  rippleReverse,
-} from '@vuesax-alpha/utils'
 import { IconLoading } from '@vuesax-alpha/components/icon'
 import { buttonProps } from './button'
 
@@ -164,10 +166,14 @@ const shape = useShape<'circle' | 'square'>()
 const size = useSize<string | number>()
 
 const root$ = ref<HTMLButtonElement>()
+const showSpinner = computed(
+  () => props.loading && props.loadingType === 'spinner' && !slots.loading,
+)
 type InlineLoadingPlacement = 'prefix' | 'suffix'
 
 const inlineLoadingPlacement = computed<InlineLoadingPlacement | undefined>(
   () => {
+    if (props.loadingType !== 'default') return undefined
     if (slots.prefix) return 'prefix'
     if (slots.suffix) return 'suffix'
     return undefined
@@ -234,6 +240,11 @@ const syncInlineLoader = () => {
     return
   }
 
+  if (!inlineLoadingPlacement.value) {
+    inlineLoaderShown.value = false
+    inlineLoaderActive.value = false
+    return
+  }
   if (!inlineLoaderShown.value) return
 
   if (inlineLoaderActive.value) {

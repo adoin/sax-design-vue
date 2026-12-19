@@ -43,7 +43,7 @@ export interface SelectGlobalConfig {
 export interface ButtonGlobalConfig {
   debounce?: number | false
   throttle?: number | false
-  loadingType?: 'logo' | 'default' | 'pulse' | 'ripple' | 'shimmer'
+  loadingType?: 'spinner' | 'logo' | 'default' | 'pulse' | 'ripple' | 'shimmer'
   ripple?: 'expand' | 'cut' | 'reverse' | 'ring' | 'glow'
 }
 export interface DialogGlobalConfig {
