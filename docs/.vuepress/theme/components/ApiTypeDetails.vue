@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, shallowRef, useId, watch } from 'vue'
+import { inject, nextTick, shallowRef, useId, watch } from 'vue'
 import { useEscapeKeydown, useZIndex } from '@vuesax-alpha/hooks'
 import { SPopper } from '@vuesax-alpha/components/popper'
 
+import { smallViewportKey } from '../type'
 import ApiTypeTokens from './ApiTypeTokens.vue'
 import type { ThemeApiTypeDefinition } from '../shared/frontmatter/normal'
 
@@ -32,6 +33,7 @@ const props = withDefaults(defineProps<Props>(), {
   definitions: () => ({}),
 })
 
+const compact = inject(smallViewportKey)
 const layers = shallowRef<TypeLayer[]>([])
 const rootTrigger = shallowRef<HTMLElement>()
 const { nextZIndex } = useZIndex()
@@ -93,7 +95,9 @@ const openReference = (
 }
 
 const updateLayerVisible = (index: number, visible: boolean) => {
-  if (!visible && index === 0) closeStack()
+  if (visible) return
+  if (index === 0) closeStack()
+  else layers.value = layers.value.slice(0, index)
 }
 
 const pathThrough = (index: number) =>
@@ -129,10 +133,11 @@ watch([() => props.type, () => props.definitions], () => closeStack())
     :virtual-ref="layer.trigger"
     virtual-triggering
     :trigger="[]"
-    :placement="index === 0 ? 'bottom-start' : 'right-start'"
+    :placement="compact || index === 0 ? 'bottom-start' : 'right-start'"
     :offset="8"
     :z-index="layer.zIndex"
-    :show-arrow="true"
+    :show-arrow="!compact"
+    :show-close="compact || index > 0"
     :close-on-click-outside="index === 0"
     :outside-click-ignore="[stackSelector]"
     :popper-class="['api-type-popper', stackClass]"
@@ -184,7 +189,7 @@ watch([() => props.type, () => props.definitions], () => closeStack())
 }
 
 .api-type-definition {
-  width: min(560px, calc(100vw - 24px));
+  width: min(560px, calc(100vw - 58px));
   max-height: min(440px, calc(100vh - 32px));
   overflow: auto;
   user-select: text;
@@ -233,14 +238,15 @@ watch([() => props.type, () => props.definitions], () => closeStack())
   white-space: pre;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 719px), (max-height: 500px) {
   .api-type-definition {
-    width: min(92vw, 560px);
+    max-height: min(440px, calc(100dvh - 84px));
   }
 
   .api-type-definition__header {
     align-items: flex-start;
     flex-direction: column;
+    overflow-wrap: anywhere;
     gap: 4px;
   }
 

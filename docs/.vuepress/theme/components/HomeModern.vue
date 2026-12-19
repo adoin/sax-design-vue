@@ -229,7 +229,7 @@ const go = (path: string) => router.push(withLocalePath(path))
 
 @media (max-width: 720px) {
   .home-modern {
-    padding: 42px 18px 30px;
+    padding: 84px 18px 30px;
   }
 
   .home-modern__paths {

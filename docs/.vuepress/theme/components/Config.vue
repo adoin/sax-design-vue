@@ -37,7 +37,7 @@
           <li @click="reloadConfig">
             <s-icon :title="t.shell.reloadConfig" name="bx:rotate-left" />
           </li>
-          <li @click="changeSidebar">
+          <li class="config-sidebar-visibility" @click="changeSidebar">
             <s-icon
               :title="t.shell.hideSidebar"
               name="bx:left-indent"
@@ -625,6 +625,13 @@ onBeforeUnmount(() => restorePrimaryTheme?.())
 @media (max-width: 1080px) {
   .config {
     left: 0px;
+    .config-sidebar-visibility {
+      display: none;
+    }
+    .config-btn ul.options {
+      max-height: calc(100dvh - 100px);
+      overflow: auto;
+    }
   }
 }
 @media (max-width: 600px) {

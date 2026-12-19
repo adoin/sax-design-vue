@@ -1,9 +1,10 @@
 <template>
-  <s-config-provider :locale="componentLocale">
+  <s-config-provider :locale="componentLocale" :popper="mobilePopper">
     <div
       id="sax-app"
       class="theme-container"
       :class="pageClasses"
+      @keydown.esc="toggleSidebar(false)"
       @touchstart="onTouchStart"
       @touchend="onTouchEnd"
     >
@@ -53,6 +54,7 @@
             transparent: pageFrontmatter.branding,
             isSidebarOpen: isSidebarOpen,
           }"
+          :sidebar-open="isSidebarOpen"
           @toggle-sidebar="toggleSidebar"
         />
       </ClientOnly>
@@ -79,6 +81,7 @@
         :gap="0"
         :padding="0"
         min-height="100dvh"
+        :aside-outside-collapsible="!compact"
         :responsive="false"
       >
         <template v-if="shouldShowSidebar" #aside>
@@ -109,7 +112,10 @@
       </s-layout>
 
       <Sidebar
-        v-if="!isStandardPage && shouldShowSidebar"
+        v-if="
+          (!isStandardPage && shouldShowSidebar) ||
+          (!shouldShowSidebar && compact)
+        "
         :sidebar="sidebarItems"
       >
         <template #top>
@@ -128,7 +134,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { en, zhCn } from '@vuesax-alpha/locale'
 import {
@@ -141,6 +148,7 @@ import {
   useThemeLocaleData,
   // @ts-ignore
 } from '@vuepress/plugin-theme-data/client'
+import { smallViewportKey } from '../type'
 import { resolveSidebarItems } from '../util'
 
 import HomeModern from '../components/HomeModern.vue'
@@ -169,12 +177,23 @@ const componentLocale = computed(() =>
   routeLocale.value.startsWith('/zh') ? zhCn : en,
 )
 
+const compact = useMediaQuery('(max-width: 1080px)')
+const smallViewport = useMediaQuery('(max-width: 719px), (max-height: 500px)')
+provide(smallViewportKey, smallViewport)
+const mobilePopper = computed(() =>
+  smallViewport.value
+    ? { flip: { padding: 8 }, shift: { padding: 8, crossAxis: true } }
+    : undefined,
+)
 const isSidebarOpen = ref<boolean>(false)
+watch(compact, () => {
+  isSidebarOpen.value = false
+})
 const codesandbox = ref<codesandboxContext>({})
-let touchStart = reactive<{ x: number; y: number }>({
+const touchStart = {
   x: Number.NaN,
   y: Number.NaN,
-})
+}
 
 const shouldShowNavbar = computed(() => {
   const { logo, repo, navbar } = themeData.value
@@ -220,11 +239,14 @@ const pageClasses = computed(() => {
   ]
 })
 
+let removeRouteHook: (() => void) | undefined
 onMounted(() => {
-  router?.afterEach(() => {
+  removeRouteHook = router.afterEach(() => {
     isSidebarOpen.value = false
   })
 })
+
+onUnmounted(() => removeRouteHook?.())
 
 const handleClickCodeSandbox = () => {
   document.body.style.overflow = ''
@@ -237,17 +259,24 @@ const toggleSidebar = (to?: boolean) => {
 
 // side swipe
 const onTouchStart = (e: TouchEvent) => {
-  touchStart = {
-    x: e.changedTouches[0].clientX,
-    y: e.changedTouches[0].clientY,
+  if (
+    !compact.value ||
+    e.touches.length !== 1 ||
+    (e.target instanceof Element &&
+      e.target.closest('.example, .api-table, pre, input, textarea, .s-popper'))
+  ) {
+    touchStart.x = Number.NaN
+    return
   }
+  touchStart.x = e.changedTouches[0].clientX
+  touchStart.y = e.changedTouches[0].clientY
 }
 
 const onTouchEnd = (e: TouchEvent) => {
   const dx = e.changedTouches[0].clientX - touchStart.x
   const dy = e.changedTouches[0].clientY - touchStart.y
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-    if (dx > 0 && touchStart.x <= 80) {
+    if (dx > 0 && touchStart.x <= 24) {
       toggleSidebar(true)
     } else {
       toggleSidebar(false)
@@ -383,10 +412,24 @@ const onTouchEnd = (e: TouchEvent) => {
 @media (max-width: 1080px) {
   .docs-layout > .s-layout__content > .s-layout-aside {
     top: 0;
-    width: 213px !important;
-    min-width: 213px;
-    padding-top: 20px;
+    z-index: 1500;
+    width: min(85vw, 320px) !important;
+    min-width: 0;
+    padding-top: env(safe-area-inset-top);
+    visibility: hidden;
     transform: translateX(-100%);
+    > .s-layout-aside__outside {
+      inset-inline-start: 0;
+      inset-block-end: env(safe-area-inset-bottom);
+      width: 100%;
+      background: hsl(var(--sax-theme-layout));
+    }
+    .s-layout-aside__outside-shell {
+      overflow: visible;
+    }
+    .s-layout-aside__outside::before {
+      display: none;
+    }
   }
 
   .docs-layout > .s-layout__content > .s-layout-body {
@@ -398,9 +441,29 @@ const onTouchEnd = (e: TouchEvent) => {
     .docs-layout
     > .s-layout__content
     > .s-layout-aside {
-    transform: translateX(0);
+    visibility: visible;
+    transform: translateX(0) !important;
   }
 
+  .theme-container > .sidebar-mask {
+    z-index: 1400;
+    height: 100dvh;
+    touch-action: none;
+  }
+  .theme-container:not(.sidebar-open) > .sidebar {
+    visibility: hidden;
+  }
+  .theme-container > .sidebar {
+    width: min(85vw, 320px);
+    z-index: 1500 !important;
+    background: hsl(var(--sax-theme-layout));
+  }
+  .theme-container > .config {
+    display: none;
+  }
+  .theme-container .content-sidebar {
+    overscroll-behavior: contain;
+  }
   .header-notification ~ .navbar:not(.fixed) ~ .docs-layout {
     > .s-layout__content > .s-layout-aside {
       top: 0;

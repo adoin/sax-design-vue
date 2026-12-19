@@ -72,3 +72,131 @@ $mobileSidebarWidth: $sidebarWidth * 0.82;
     }
   }
 }
+
+@media (max-width: 719px), (max-height: 500px) {
+  body .s-dialog:not(.is-full-screen) {
+    max-height: 100dvh;
+    padding-block: 10px;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+    > .s-dialog-original {
+      max-width: calc(100vw - 20px);
+    }
+  }
+  body .s-popper.s-date-picker__popper {
+    .s-date-picker__body {
+      flex-shrink: 0;
+    }
+    .s-date-picker__footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      background: var(--sax-css-background);
+    }
+  }
+  body .s-popper {
+    max-width: calc(100vw - 16px);
+    overflow-wrap: anywhere;
+  }
+  body .s-popper.s-date-picker__popper .s-date-picker__dropdown,
+  body .s-popper.s-color-picker__panel,
+  body .s-popper.s-time-picker__popper,
+  body .s-popper .s-cascader__columns {
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 719px) {
+  .theme-container .page .content__default {
+    overflow-wrap: anywhere;
+    .card > .example > * {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .card
+      > .example
+      :is(.s-input, .s-select, .s-cascader, .s-date-picker, .s-textarea) {
+      max-width: 100%;
+    }
+    .card > .example {
+      :is(
+        .large-data-example,
+        .large-data-actions,
+        .radio-motion-demo,
+        .breadcrumb-overflow-demo,
+        .notice-demo
+      ) {
+        grid-template-columns: minmax(0, 1fr);
+        > * {
+          min-width: 0;
+        }
+      }
+      :is(.loading-demo__fields, .demo-row, .demo-row > *) {
+        max-width: 100%;
+        min-width: 0;
+      }
+      .demo-row {
+        flex-wrap: wrap;
+      }
+      .s-cascader__selection > .s-cascader__tag:not(.s-cascader__tag--more) {
+        flex-shrink: 1;
+      }
+      .s-cascader__tag--more {
+        white-space: nowrap;
+      }
+      .s-textarea__inner {
+        box-sizing: border-box;
+      }
+      .size-demo:has(.s-pagination) {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-x: auto;
+        padding-block: 8px;
+        .s-pagination {
+          width: max-content;
+        }
+      }
+      .s-form .s-form-item__content {
+        min-width: 0;
+      }
+      .s-notice-bar,
+      .s-notice-bar__actions {
+        flex-wrap: wrap;
+      }
+      .s-notice-bar__body {
+        flex-basis: 120px;
+      }
+      .s-notice-bar__actions {
+        max-width: 100%;
+      }
+      .menu-demo > .s-layout__content {
+        flex-direction: column;
+        > .s-layout-aside {
+          width: 100% !important;
+        }
+      }
+      .s-file-manager__history {
+        width: auto;
+      }
+      .s-file-manager__workspace {
+        flex-direction: column;
+      }
+      .s-file-manager__tree {
+        width: 100%;
+        height: 128px;
+      }
+      .s-file-manager__toolbar {
+        padding-inline: 8px;
+      }
+      .s-file-manager__search {
+        min-width: 0;
+      }
+    }
+    .card > .text h2 {
+      scroll-margin-top: 72px;
+    }
+  }
+}

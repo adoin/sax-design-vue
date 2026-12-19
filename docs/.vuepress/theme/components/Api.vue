@@ -109,7 +109,8 @@ const tableSlug = (key: string) =>
 
 @media (max-width: 800px) {
   .con-api {
-    padding: 20px 0 36px;
+    padding: 20px 12px 36px;
+    box-sizing: border-box;
   }
 }
 </style>

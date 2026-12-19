@@ -22,7 +22,7 @@
 
           <ul ref="$titleul" class="interactive-links">
             <li :title="t.shell.share">
-              <button>
+              <button :aria-label="t.shell.share">
                 <s-icon name="bx:share-alt" />
                 <ul class="options">
                   <li class="tw">
@@ -375,7 +375,7 @@ const editLink = computed(() => {
 })
 
 const syncStickyLayout = () => {
-  const headerIsFixed = window.pageYOffset > 76
+  const headerIsFixed = window.innerWidth > 719 && window.pageYOffset > 76
   if ($header.value) {
     if (headerIsFixed) {
       $header.value.classList.add('fixed')
@@ -935,34 +935,54 @@ onBeforeUnmount(() => {
       }
     }
   }
+}
+@media (max-width: 719px) {
   .page {
+    padding-top: 0 !important;
     .content__default {
       padding: 10px;
     }
   }
-  .header-page {
-    table {
-      display: none !important;
+  .page .header-page {
+    position: relative;
+    top: auto;
+    border-radius: 0;
+    &::before {
+      display: none;
     }
     .header__content {
-      height: 120px;
-      padding-right: 30px !important;
+      padding: 16px 16px 8px !important;
+      height: auto;
       .flex-header {
-        margin-bottom: 0px !important;
-        #header-title {
-          font-size: 1.5rem !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        h1 {
+          min-width: 0;
+          flex-shrink: 1;
+          font-size: 1.35rem;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        .header-title-group {
+          max-width: 100%;
+        }
+      }
+      .interactive-links {
+        padding: 0;
+        gap: 4px;
+        > li > a,
+        > li > button {
+          width: 40px;
+          height: 40px;
+        }
+        .options {
+          z-index: 1;
         }
       }
     }
-    &.fixed {
-      .header__content {
-        height: 52px !important;
-        .flex-header {
-          #header-title {
-            font-size: 1.2rem !important;
-          }
-        }
-      }
+    table {
+      display: none !important;
     }
   }
 }
@@ -978,18 +998,6 @@ onBeforeUnmount(() => {
           border-radius: 0px 0px 10px 10px !important;
         }
       }
-    }
-  }
-}
-@media (max-width: 500px) {
-  .page {
-    padding-top: 140px !important;
-  }
-}
-@media (max-width: 400px) {
-  .header-page {
-    .header__content {
-      padding: 0px 20px !important;
     }
   }
 }

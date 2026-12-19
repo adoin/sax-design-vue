@@ -1,4 +1,7 @@
-import type { InjectionKey } from 'vue'
+import type { InjectionKey, Ref } from 'vue'
+
+export const smallViewportKey: InjectionKey<Readonly<Ref<boolean>>> =
+  Symbol('smallViewport')
 
 export interface vsThemeContext {
   mobileActive: boolean

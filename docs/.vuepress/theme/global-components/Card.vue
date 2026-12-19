@@ -237,13 +237,19 @@ h1 {
     }
   }
 }
+@media (max-width: 719px) {
+  .card > .example:not(.mobile) {
+    min-height: 0;
+    padding: 20px 14px;
+  }
+}
 @media (max-width: 500px) {
   .card {
     .text {
       padding: 10px;
       h2 {
         font-size: 1.3rem;
-        padding-top: 80px;
+        padding-top: 12px;
         padding-left: 10px;
         padding-bottom: 0px;
       }

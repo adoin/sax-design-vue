@@ -27,6 +27,11 @@ const props = defineProps<{
 
 const { t } = useDocLocaleUi()
 const labels = computed(() => t.value.apiColumns)
+const valuesTitle = computed(
+  () =>
+    (t.value.apiValueColumns as Record<string, string>)[props.tableKey] ||
+    labels.value.values,
+)
 const hasValues = computed(() =>
   props.rows.some(
     (row) =>
@@ -40,6 +45,7 @@ const columns = computed<TableColumn[]>(() => {
   const result: TableColumn[] = [
     {
       field: 'name',
+      className: 'api-column-name',
       title:
         (t.value.apiRowNames as Record<string, string>)[props.tableKey] ||
         labels.value.property,
@@ -68,12 +74,14 @@ const columns = computed<TableColumn[]>(() => {
     },
     {
       field: 'example',
+      className: 'api-column-example',
       title: labels.value.example,
       width: 88,
       slots: { default: 'apiExample' },
     },
     {
       field: 'more',
+      className: 'api-column-more',
       title: labels.value.more,
       width: 56,
       align: 'center',
@@ -84,9 +92,7 @@ const columns = computed<TableColumn[]>(() => {
   if (hasValues.value) {
     result.splice(2, 0, {
       field: 'values',
-      title:
-        (t.value.apiValueColumns as Record<string, string>)[props.tableKey] ||
-        labels.value.values,
+      title: valuesTitle.value,
       minWidth: props.tableKey === 'SLOTS' ? 220 : 108,
       slots: { default: 'apiValues' },
     })
@@ -187,6 +193,7 @@ const restoreCodeFocus = async () => {
         <span v-else>{{ row.type || '—' }}</span>
       </template>
       <template #apiValues="{ row }">
+        <span class="api-mobile-label">{{ valuesTitle }}</span>
         <ApiTypeDetails
           v-if="row.scope"
           :type="row.scope"
@@ -206,9 +213,10 @@ const restoreCodeFocus = async () => {
       <template #apiDescription="{ row }">
         <span v-html="row.description || '—'" />
       </template>
-      <template #apiDefault="{ row }">{{
-        displayDefault(row.default)
-      }}</template>
+      <template #apiDefault="{ row }">
+        <span class="api-mobile-label">{{ labels.default }}</span>
+        {{ displayDefault(row.default) }}
+      </template>
       <template #apiExample="{ row }">
         <div class="api-actions">
           <STooltip
@@ -408,5 +416,66 @@ const restoreCodeFocus = async () => {
   margin: 16px 0 0;
   padding: 18px;
   overflow: auto;
+}
+.api-mobile-label {
+  display: none;
+}
+@media (max-width: 719px) {
+  .api-code-header {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .api-mobile-label {
+    display: inline;
+    color: hsl(var(--sax-theme-color) / 0.65);
+    margin-inline-end: 8px;
+  }
+  .api-table {
+    :deep(.s-table__data-view) {
+      min-width: 0 !important;
+    }
+    :deep(.s-table__data-header) {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    :deep(.s-table__data-row) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 12px 14px;
+      gap: 4px 8px;
+      box-sizing: border-box;
+    }
+    :deep(.s-table__data-row .s-table__data-cell) {
+      grid-column: 1 / -1;
+      width: auto !important;
+      min-width: 0 !important;
+      min-height: 0;
+      padding: 0;
+      overflow-wrap: anywhere;
+    }
+    :deep(.s-table__data-cell.api-column-name) {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    :deep(.s-table__data-cell.api-column-example) {
+      grid-column: 1;
+    }
+    :deep(.s-table__data-cell.api-column-more) {
+      grid-column: 2;
+    }
+    :deep(.s-table__cell-content) {
+      min-width: 0;
+    }
+    :deep(.s-table__data-row + .s-table__data-row) {
+      box-shadow: inset 0 1px hsl(var(--sax-theme-color) / 0.08);
+    }
+    .api-icon-action {
+      width: 36px;
+      height: 36px;
+    }
+  }
 }
 </style>

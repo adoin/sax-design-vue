@@ -431,6 +431,21 @@ defineExpose({ focus })
 .docs-search-count {
   margin-inline-start: auto;
 }
+@media (max-height: 500px) {
+  .docs-search-dialog {
+    max-height: calc(100dvh - 24px);
+  }
+  .docs-search-header {
+    padding: 8px 12px;
+  }
+  .docs-search-body {
+    min-height: 0;
+    height: auto;
+  }
+  .docs-search-footer {
+    display: none;
+  }
+}
 @media (max-width: 600px) {
   .docs-search-header {
     gap: 4px;

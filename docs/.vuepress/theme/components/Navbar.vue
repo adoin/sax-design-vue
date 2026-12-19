@@ -1,6 +1,10 @@
 <template>
   <header ref="$el" class="navbar">
-    <SidebarButton @toggle-sidebar="emits('toggle-sidebar')" />
+    <SidebarButton
+      :aria-label="sidebarOpen ? t.shell.hideSidebar : t.shell.openSidebar"
+      :aria-expanded="sidebarOpen"
+      @toggle-sidebar="emits('toggle-sidebar')"
+    />
 
     <router-link :to="homeLink" class="home-link" aria-label="Sax Design Vue">
       <img class="logo-nav" src="/sax-logo-mark.svg" alt="" />
@@ -76,6 +80,7 @@ import {
   usePageLang,
   useRouteLocale,
 } from '@vuepress/client'
+import { useEventListener } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 
 // @ts-ignore
@@ -92,6 +97,7 @@ import ThemeToggle from './ThemeToggle.vue'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import type { SaxDesignVueThemeOptions } from '~/saxDesignVueTheme'
 
+defineProps<{ sidebarOpen: boolean }>()
 const emits = defineEmits<{
   (event: 'toggle-sidebar'): void
 }>()
@@ -155,17 +161,11 @@ onMounted(() => {
     }
   }
   handleLinksWrapWidth()
-  window.addEventListener('resize', handleLinksWrapWidth, false)
-
-  window.addEventListener('scroll', () => {
-    if ($el.value) {
-      if (window.pageYOffset > 0) {
-        $el.value.classList.add('fixed')
-      } else {
-        $el.value.classList.remove('fixed')
-      }
-    }
-  })
+  useEventListener(window, 'resize', handleLinksWrapWidth)
+  const syncScroll = () =>
+    $el.value?.classList.toggle('fixed', window.scrollY > 0)
+  syncScroll()
+  useEventListener(window, 'scroll', syncScroll)
 })
 
 const handleShowSuggestions = (active: boolean) => {
@@ -371,6 +371,61 @@ const handleShowSuggestions = (active: boolean) => {
     .con-links {
       display: none;
     }
+  }
+}
+@media (max-width: 719px) {
+  .navbar {
+    height: 57px;
+    padding: 6px 10px 6px 48px;
+
+    .sidebar-button {
+      top: 6px;
+      left: 2px;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+    }
+    .home-link {
+      padding: 0;
+      margin: 0;
+      flex-direction: row-reverse;
+      gap: 6px;
+      &::before {
+        font-size: 0.95rem;
+      }
+    }
+    .external-links-search {
+      flex: none;
+      gap: 4px;
+      .con-links {
+        display: none;
+      }
+    }
+    .lang-switcher {
+      margin: 0;
+    }
+    .lang-switcher__link,
+    .theme-toggle,
+    .docs-search-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      margin: 0;
+      white-space: nowrap;
+    }
+  }
+}
+@media (max-width: 510px) {
+  .navbar .nav-playground {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .navbar .home-link::before {
+    content: 'Sax';
   }
 }
 </style>
