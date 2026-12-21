@@ -45,11 +45,12 @@
       @focusin="placeholderFocused = true"
       @focusout="placeholderFocused = false"
     >
-      <div :class="ns.e('selection')">
+      <div ref="selectionRef" :class="ns.e('selection')">
         <template v-if="multiple && !searchText">
           <span
             v-for="item in visibleTags"
             :key="pathKey(item.node.pathValues)"
+            :title="item.label"
             :class="ns.e('tag')"
           >
             <slot
@@ -72,6 +73,7 @@
           </span>
           <span
             v-if="omittedTags.length"
+            :title="omittedTags.map((item) => item.label).join(', ')"
             :class="[ns.e('tag'), ns.em('tag', 'more')]"
           >
             <slot
@@ -233,10 +235,10 @@ import {
   useShape,
   useSize,
 } from '@vuesax-alpha/hooks'
+import { calculateVisibleTagCount } from '../../select/src/tag-overflow'
 import CascaderPanel from './cascader-panel.vue'
 import { SHOW_PARENT, cascaderEmits, cascaderProps } from './cascader'
 import {
-  calculateVisibleTagCount,
   findCascaderNode,
   flattenCascaderNodes,
   normalizeCascaderNodes,
@@ -265,6 +267,7 @@ const resolvedSize = useSize()
 const { t } = useLocale()
 const triggerRef = useTemplateRef<HTMLElement>('triggerRef')
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef')
+const selectionRef = useTemplateRef<HTMLElement>('selectionRef')
 const measureRef = useTemplateRef<HTMLElement>('measureRef')
 const popperRef = useTemplateRef<PopperInstance>('popperRef')
 
@@ -273,7 +276,7 @@ const placeholderFocused = shallowRef(false)
 const internalSearch = shallowRef('')
 const activePath = shallowRef<CascaderPathValue>([])
 const loadingKeys = shallowRef(new Set<string>())
-const responsiveTagCount = shallowRef(0)
+const responsiveTagCount = shallowRef(1)
 const popupWidth = shallowRef<number>()
 const searchActiveIndex = shallowRef(0)
 
@@ -743,9 +746,9 @@ const handleBlur = (event: FocusEvent) => emit('blur', event)
 const measureTags = async () => {
   if (!props.multiple || props.maxTagCount !== 'responsive') return
   await nextTick()
-  const trigger = triggerRef.value
+  const selection = selectionRef.value
   const measure = measureRef.value
-  if (!trigger || !measure) return
+  if (!selection || !measure) return
   const tagWidths = [
     ...measure.querySelectorAll<HTMLElement>('[data-cascader-measure-tag]'),
   ].map((element) => element.getBoundingClientRect().width + 4)
@@ -753,18 +756,20 @@ const measureTags = async () => {
     measure
       .querySelector<HTMLElement>('[data-cascader-measure-overflow]')
       ?.getBoundingClientRect().width ?? 34
-  responsiveTagCount.value = calculateVisibleTagCount(
-    trigger.clientWidth,
+  responsiveTagCount.value = calculateVisibleTagCount({
+    availableWidth: selection.clientWidth,
     tagWidths,
     overflowWidth,
-    38,
-  )
+    reservedWidth: inputRef.value ? 28 : 0,
+  })
 }
 useResizeObserver(triggerRef, () => {
-  measureTags()
   popupWidth.value = triggerRef.value?.getBoundingClientRect().width
 })
-watch(tagItems, measureTags, { flush: 'post' })
+useResizeObserver(selectionRef, measureTags)
+watch([tagItems, showSearchEnabled, () => props.maxTagCount], measureTags, {
+  flush: 'post',
+})
 watch(searchResults, () => {
   searchActiveIndex.value = 0
 })

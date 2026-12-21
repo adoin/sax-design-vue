@@ -42,7 +42,7 @@ PROPS:
   - name: max-tag-count
     type: Number | responsive
     values: "number | responsive"
-    description: Limit multiple tags; responsive mode collapses overflow into +N based on available width.
+    description: Responsive mode keeps the first tag and folds excess tags into +N. Hover over a truncated path for its full label. Set 0 to show only the count.
     default: responsive
     usage: '#multiple-and-display-strategy'
   - name: max-tag-placeholder

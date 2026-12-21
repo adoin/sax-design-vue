@@ -1,6 +1,6 @@
 <template>
   <span :class="tagKls" @click="onClick">
-    <slot />
+    <span :class="ns.e('text')"><slot /></span>
 
     <icon-close
       v-if="!disabled && showClose"

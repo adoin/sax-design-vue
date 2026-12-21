@@ -19,7 +19,7 @@ PROPS:
   - name: max-collapse-tags
     type: Number
     default: 2
-    description: Maximum visible selected tags; remaining values appear as +N.
+    description: Upper limit for visible tags. Narrow triggers keep the first label with an ellipsis and group remaining selections under +N.
     usage: '#tree-multiple-selection'
   - name: size
     type: ComponentSize

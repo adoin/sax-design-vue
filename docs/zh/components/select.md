@@ -249,7 +249,7 @@ PROPS:
   - name: collapse-tags
     type: Boolean
     values: 'true, false'
-    description: 多选时根据剩余宽度自适应折叠放不下的标签，并以 `+N` 显示剩余数量。
+    description: 多选时保留首个标签，按剩余宽度折叠其余放不下的标签，并以 `+N` 显示剩余数量。
     default: true
     link: null
     usage: '#multiple'
@@ -677,7 +677,7 @@ SLOTS:
 
 添加布尔属性 `multiple`，即可启用多选。
 
-多选 Select 默认测量当前可用宽度，将放不下的标签自动收纳为 `+N`。需要允许标签换行时可将 `collapse-tags` 设为 `false`；`max-collapse-tags` 仅用于设置可选的显示数量上限。
+多选时默认保留首个标签，放不下的其余选项显示为 `+N`。单个标签的文字超宽时会显示省略号，悬停可查看完整内容。设置 `collapse-tags="false"` 允许标签之间换行，每个标签内仍保持单行。使用 `max-collapse-tags` 限制可见标签数量。
 
 ::: tip
 选择器绑定值必须为数组。

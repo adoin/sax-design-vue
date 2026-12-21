@@ -308,6 +308,27 @@ describe('Select enhanced capabilities', () => {
     )
   })
 
+  it('retains a long selected label and its full title when space runs out', async () => {
+    const label = '长标签'.repeat(30)
+    const wrapper = mountSelect({
+      multiple: true,
+      modelValue: ['a'],
+      options: [
+        { value: 'a', label },
+        { value: 'b', label: 'B' },
+      ],
+    })
+    await nextTick()
+    const first = wrapper.get('.s-select__tags > .tag-stub')
+    expect(first.attributes('title')).toBe(label)
+    expect(first.text()).toBe(label)
+    expect(wrapper.find('.s-select__tag-count').exists()).toBe(false)
+    await wrapper.setProps({ modelValue: ['a', 'b'], maxCollapseTags: 1 })
+    await nextTick()
+    expect(wrapper.get('.s-select__tag-count').text()).toBe('+ 1')
+    expect(wrapper.get('.s-select__tag-count').attributes('title')).toBe('B')
+  })
+
   it('collapses overflowing multiple tags by default', () => {
     expect(selectProps.collapseTags.default).toBe(true)
   })

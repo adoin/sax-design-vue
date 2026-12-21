@@ -2,6 +2,11 @@
 
 ### Unreleased
 
+### 2.8.7 — 2026-12-21
+
+- Keep the first selected tag visible in Select, Cascader and DatePicker. Long labels truncate on one line with full text on hover. Select can still wrap between tags when folding is disabled.
+- TableSelect now respects both the available width and `max-collapse-tags`, reserving space for removal controls and the remaining count.
+
 ### 2.8.6 — 2026-12-19
 
 - Improve mobile documentation navigation, API layouts and nested type details. Keep picker actions and dialogs accessible on short screens.

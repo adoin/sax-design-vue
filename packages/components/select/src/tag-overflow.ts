@@ -4,10 +4,12 @@ export interface TagOverflowMetrics {
   overflowWidth: number
   reservedWidth?: number
   maxVisible?: number
+  /** May exceed measured widths when a caller only measures the first few tags. */
+  totalCount?: number
 }
 
 /**
- * Returns the number of leading tags that fit beside an overflow counter.
+ * Keeps one nonempty selection visible even when its label must be truncated.
  * Widths include each tag's horizontal margins.
  */
 export const calculateVisibleTagCount = ({
@@ -16,13 +18,15 @@ export const calculateVisibleTagCount = ({
   overflowWidth,
   reservedWidth = 0,
   maxVisible = 0,
+  totalCount = tagWidths.length,
 }: TagOverflowMetrics) => {
+  if (!tagWidths.length) return 0
   const contentWidth = Math.max(0, availableWidth - reservedWidth)
   const visibleLimit =
     maxVisible > 0 ? Math.min(maxVisible, tagWidths.length) : tagWidths.length
   const allTagsWidth = tagWidths.reduce((total, width) => total + width, 0)
 
-  if (visibleLimit === tagWidths.length && allTagsWidth <= contentWidth) {
+  if (visibleLimit === totalCount && allTagsWidth <= contentWidth) {
     return tagWidths.length
   }
 
@@ -37,5 +41,6 @@ export const calculateVisibleTagCount = ({
     visibleCount++
   }
 
-  return visibleCount
+  // The first label can shrink to an ellipsis. Only subsequent tags fold.
+  return Math.max(1, visibleCount)
 }

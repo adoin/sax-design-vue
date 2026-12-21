@@ -134,23 +134,3 @@ export const splitHighlightedText = (text: string, query: string) => {
     parts.push({ text: text.slice(cursor), match: false })
   return parts.length ? parts : [{ text, match: false }]
 }
-
-export const calculateVisibleTagCount = (
-  availableWidth: number,
-  tagWidths: number[],
-  overflowWidth: number,
-  reservedWidth: number,
-) => {
-  const budget = Math.max(0, availableWidth - reservedWidth)
-  const total = tagWidths.reduce((sum, width) => sum + width, 0)
-  if (total <= budget) return tagWidths.length
-  const tagBudget = Math.max(0, budget - overflowWidth)
-  let used = 0
-  let count = 0
-  for (const width of tagWidths) {
-    if (used + width > tagBudget) break
-    used += width
-    count++
-  }
-  return count
-}

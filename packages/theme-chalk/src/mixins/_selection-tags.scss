@@ -1,0 +1,33 @@
+@use 'mixins' as *;
+
+// Keep the measurement copies at intrinsic width. Only rendered labels shrink.
+@mixin selection-tags {
+  container-type: inline-size;
+
+  > .#{$namespace}-tag {
+    box-sizing: border-box;
+    min-width: 0;
+    flex-shrink: 1;
+
+    > .#{$namespace}-tag__text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @container (max-width: 105px) {
+      padding-inline: 3px;
+
+      > .#{$namespace}-tag__close {
+        width: 16px;
+        height: 16px;
+        margin: 0 0 0 2px;
+      }
+    }
+
+    > .#{$namespace}-tag__close {
+      flex: none;
+    }
+  }
+}

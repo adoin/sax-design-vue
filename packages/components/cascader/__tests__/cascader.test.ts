@@ -48,6 +48,25 @@ const options = [
 ]
 
 describe('Cascader', () => {
+  it('keeps the first responsive tag but respects an explicit zero limit', async () => {
+    const label = '路径'.repeat(80)
+    const wrapper = mountCascader({
+      multiple: true,
+      options: [{ label, value: 'a' }],
+      modelValue: [['a']],
+    })
+    await nextTick()
+    expect(
+      wrapper
+        .get('.s-cascader__selection > .s-cascader__tag')
+        .attributes('title'),
+    ).toBe(label)
+    await wrapper.setProps({ maxTagCount: 0 })
+    expect(
+      wrapper.get('.s-cascader__selection > .s-cascader__tag--more').text(),
+    ).toBe('+1')
+    wrapper.unmount()
+  })
   it.each(['', 0])(
     'keeps the floating label above the option with value %j',
     (value) => {

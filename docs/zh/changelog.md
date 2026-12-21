@@ -7,6 +7,11 @@ description: Sax Design Vue 版本与变更记录。
 
 ## 未发布
 
+## 2.8.7
+
+- 修复 Select、Cascader 和 DatePicker 多选时唯一的超长标签只显示为 `+1` 的问题。首项单行省略，悬停可查看全文。Select 关闭折叠时允许不同标签换行。
+- TableSelect 会根据触发器宽度和 `max-collapse-tags` 共同决定可见数量，为关闭按钮及剩余计数保留空间。
+
 ## 2.8.6
 
 - 优化移动端文档导航、API 布局与多级类型详情，修复小屏和横屏下选择器操作区及弹窗显示不全的问题。

@@ -19,7 +19,7 @@ PROPS:
   - name: max-collapse-tags
     type: Number
     default: 2
-    description: 触发器最多展示的已选标签数，其余显示 +N。
+    description: 可见标签数上限。空间不足时保留首项，长文字单行省略，剩余项显示 +N。
     usage: '#tree-multiple-selection'
   - name: size
     type: ComponentSize

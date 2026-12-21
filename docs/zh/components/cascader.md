@@ -42,7 +42,7 @@ PROPS:
   - name: max-tag-count
     type: Number | responsive
     values: "number | responsive"
-    description: 控制多选标签数量；默认根据可用宽度自动折叠为 +N。
+    description: 默认按宽度保留首个标签并折叠其余放不下的项，长路径单行省略，悬停查看全文。设为 0 时仅显示数量。
     default: responsive
     usage: '#multiple-and-display-strategy'
   - name: max-tag-placeholder

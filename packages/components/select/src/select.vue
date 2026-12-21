@@ -43,7 +43,14 @@
       @focusin="placeholderFocused = true"
       @focusout="placeholderFocused = false"
     >
-      <div v-if="multiple" ref="tags" :class="[ns.e('tags')]">
+      <div
+        v-if="multiple"
+        ref="tags"
+        :class="[
+          ns.e('tags'),
+          ns.is('collapsed', collapseTags && multipleDisplayMode === 'tags'),
+        ]"
+      >
         <span
           v-if="multipleDisplayMode === 'text' && !query && !dropMenuVisible"
           :class="ns.e('selection-text')"
@@ -59,6 +66,7 @@
             :shape="resolvedShape"
             :disabled="selectDisabled || item.isDisabled"
             :hit="item.hit"
+            :title="String(getSelectedTagLabel(item))"
             @close="deleteTag(item.value)"
           >
             {{ getSelectedTagLabel(item) }}
@@ -66,6 +74,8 @@
 
           <s-tag
             v-if="hasCollapsedTags"
+            :class="ns.e('tag-count')"
+            :title="collapseTagList.map(getSelectedTagLabel).join(', ')"
             :show-close="false"
             :size="resolvedSize"
             :shape="resolvedShape"
@@ -77,6 +87,7 @@
           <div
             v-if="collapseTags"
             ref="tagMeasure"
+            inert
             :class="ns.e('tag-measure')"
             aria-hidden="true"
           >
@@ -1005,7 +1016,7 @@ const getSelectedTagLabel = (option: SelectOptionContext) =>
   }) ?? option.currentLabel
 
 const tagMeasure = useTemplateRef<HTMLElement>('tagMeasure')
-const visibleTagCount = shallowRef(Number.MAX_SAFE_INTEGER)
+const visibleTagCount = shallowRef(1)
 const showTagList = computed(() =>
   props.collapseTags
     ? selectedArray.value.slice(0, visibleTagCount.value)
@@ -1038,7 +1049,7 @@ const updateVisibleTagCount = () => {
     !tags.value ||
     !tagMeasure.value
   ) {
-    visibleTagCount.value = selectedArray.value.length
+    visibleTagCount.value = Math.max(1, selectedArray.value.length)
     return
   }
 
@@ -1074,7 +1085,11 @@ const updateVisibleTagCount = () => {
 watch(
   () => [
     props.collapseTags,
+    props.clearable,
     props.maxCollapseTags,
+    resolvedSize.value,
+    filterable.value,
+    selectDisabled.value,
     props.multipleDisplayMode,
     dropMenuVisible.value,
     selectedArray.value.map((option) => getSelectedTagLabel(option)),

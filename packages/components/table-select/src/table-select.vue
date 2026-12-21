@@ -28,6 +28,7 @@ import {
   useSize,
 } from '@vuesax-alpha/hooks'
 import { getVsColor } from '@vuesax-alpha/utils'
+import { calculateVisibleTagCount } from '../../select/src/tag-overflow'
 import { tableSelectEmits, tableSelectProps } from './table-select'
 import type { TableSelectExposes } from './table-select'
 import type {
@@ -235,9 +236,6 @@ const checkedRows = computed(() =>
     .filter((entry) => keySet.value.has(entry.key))
     .map((entry) => entry.row),
 )
-const visibleKeys = computed(() =>
-  displayKeys.value.slice(0, Math.max(1, props.maxCollapseTags)),
-)
 const descendants = (row: TableRow): TableRow[] => {
   const result: TableRow[] = []
   for (const child of getChildren(row)) {
@@ -281,6 +279,36 @@ const projectKeys = (keys: Set<TableRowKey>) => {
   })
 }
 const displayKeys = computed(() => projectKeys(keySet.value))
+const tagsRef = useTemplateRef<HTMLElement>('tagsRef')
+const tagMeasure = useTemplateRef<HTMLElement>('tagMeasure')
+const tagCandidates = computed(() =>
+  displayKeys.value.slice(0, Math.max(1, props.maxCollapseTags)),
+)
+const tagLimit = shallowRef(Number.MAX_SAFE_INTEGER)
+const visibleKeys = computed(() => tagCandidates.value.slice(0, tagLimit.value))
+const measureTags = () => {
+  const width = tagsRef.value?.clientWidth
+  const measure = tagMeasure.value
+  if (!width || !measure) return
+  const widths = Array.from(
+    measure.children,
+    (el) => el.getBoundingClientRect().width + 4,
+  )
+  const overflowWidth = widths.pop() ?? 0
+  tagLimit.value = calculateVisibleTagCount({
+    availableWidth: width + 4,
+    tagWidths: widths,
+    overflowWidth,
+    totalCount: displayKeys.value.length,
+  })
+}
+useResizeObserver(tagsRef, measureTags)
+useResizeObserver(tagMeasure, measureTags)
+watch(
+  [tagCandidates, tagMeasure, () => displayKeys.value.length],
+  measureTags,
+  { flush: 'post' },
+)
 const emitMultiple = (keys: TableRowKey[]) => {
   emit('update:modelValue', keys)
   emit(
@@ -565,10 +593,15 @@ defineExpose({
             ns.is('placeholder', multiple ? !displayKeys.length : !selectedRow),
           ]"
         >
-          <span v-if="multiple && displayKeys.length" :class="ns.e('tags')">
+          <span
+            v-if="multiple && displayKeys.length"
+            ref="tagsRef"
+            :class="ns.e('tags')"
+          >
             <STag
               v-for="key in visibleKeys"
               :key="key"
+              :title="labelFor(key)"
               size="small"
               :shape="resolvedShape"
               :closable="!disabled && !loadingVisible"
@@ -578,12 +611,33 @@ defineExpose({
             >
             <STag
               v-if="displayKeys.length > visibleKeys.length"
+              :class="ns.e('tag-count')"
               size="small"
               :title="
                 displayKeys.slice(visibleKeys.length).map(labelFor).join(', ')
               "
               >+{{ displayKeys.length - visibleKeys.length }}</STag
             >
+            <span
+              v-if="tagCandidates.length > 1"
+              ref="tagMeasure"
+              :class="ns.e('tag-measure')"
+              aria-hidden="true"
+              inert
+            >
+              <STag
+                v-for="key in tagCandidates"
+                :key="key"
+                size="small"
+                :shape="resolvedShape"
+                :closable="!disabled && !loadingVisible"
+                :disabled="disabled || loadingVisible"
+                >{{ labelFor(key) }}</STag
+              >
+              <STag size="small" :shape="resolvedShape"
+                >+{{ displayKeys.length }}</STag
+              >
+            </span>
           </span>
           <slot
             v-else-if="selectedRow"

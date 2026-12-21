@@ -1,3 +1,4 @@
+@use 'mixins/selection-tags' as *;
 @use 'mixins/loading-cursor' as *;
 @use 'mixins/mixins' as *;
 @use 'mixins/var' as *;
@@ -378,6 +379,17 @@ html.dark {
       getCssVar(transition-ease),
       height 0s;
     padding-right: $suffixSafeArea;
+    @include selection-tags;
+    > .#{$namespace}-tag { max-width: calc(100% - 4px); }
+    &.is-collapsed { flex-wrap: nowrap; }
+    > .#{$namespace}-tag.#{$namespace}-select__tag-count { flex: none; }
+    @container (max-width: 105px) {
+      .#{$namespace}-select & > .#{$namespace}-tag {
+        padding-inline: 3px;
+        margin-right: 2px;
+        .#{$namespace}-icon-close { margin-left: 2px; }
+      }
+    }
   }
   @include when(multiple) {
     @include e(tags) {
@@ -782,6 +794,8 @@ html.dark {
     border: 1px solid getColor(gray-2);
     color: getColor(text);
     display: flex;
+    align-items: center;
+    white-space: nowrap;
     background-color: getColor('background');
 
     @include when(hit) {

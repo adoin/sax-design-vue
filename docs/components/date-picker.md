@@ -140,7 +140,7 @@ PROPS:
   - name: multiple
     type: Boolean
     values: ""
-    description: Choose multiple dates from the calendar. Tags collapse to +N according to available width; remove individual tags or hover to read the full date list.
+    description: Choose multiple dates from the calendar. The first date remains visible with an ellipsis if needed. Extra dates fold into +N. Remove individual tags or hover to read the full date list.
     default: 'false'
     link: null
     usage: '#other-types'

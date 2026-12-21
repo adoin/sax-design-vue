@@ -291,7 +291,7 @@ PROPS:
   - name: collapse-tags
     type: Boolean
     values: 'true, false'
-    description: Adaptively collapse tags that do not fit and show the remaining count as `+N`.
+    description: Keep the first tag visible, collapse additional tags that do not fit and show the remaining count as `+N`.
     default: true
     link: null
     usage: '#multiple'
@@ -719,7 +719,7 @@ You can add the functionality of filtering options with the `filter` property, t
 
 Add the functionality of multiple selection of options with the `multiple` property, this property is a `boolean` so you can add it without any value
 
-Multiple Selects measure their available width by default and automatically replace tags that do not fit with `+N`. Set `collapse-tags` to `false` to allow tags to wrap; `max-collapse-tags` is only an optional upper limit.
+Multiple selection keeps the first tag visible and groups additional tags that do not fit under `+N`. Long labels use an ellipsis. Hover to read the full label. Set `collapse-tags="false"` to wrap between tags while keeping each label on one line. Use `max-collapse-tags` to cap the number of visible tags.
 
 ::: tip
 The value of the select must be an array

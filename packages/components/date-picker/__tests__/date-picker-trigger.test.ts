@@ -57,7 +57,7 @@ it('recalculates visible tags on resize and disconnects its observer', async () 
   expect(
     wrapper.findAll('.s-date-picker__tags > .s-tag').map((tag) => tag.text()),
   ).toEqual(['2026-09-17', '2026-09-19', '+1'])
-  width = 145
+  width = 70
   resize()
   await nextTick()
   expect(

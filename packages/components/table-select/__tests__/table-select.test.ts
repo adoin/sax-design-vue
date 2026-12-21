@@ -61,6 +61,34 @@ const mountTableSelect = (
   })
 
 describe('TableSelect', () => {
+  it('reserves a counter when the first label exceeds the trigger', async () => {
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(120)
+    const rect = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        return {
+          width: this.textContent?.startsWith('Alpha') ? 400 : 40,
+        } as DOMRect
+      })
+    try {
+      const wrapper = mountTableSelect({
+        multiple: true,
+        modelValue: ['alpha', 'beta'],
+      })
+      await nextTick()
+      await nextTick()
+      const tags = wrapper.findAll('.s-table-select__tags > .s-tag')
+      expect(tags.map((tag) => tag.text())).toEqual(['Alpha', '+1'])
+      expect(tags[0].attributes('title')).toBe('Alpha')
+      wrapper.unmount()
+    } finally {
+      width.mockRestore()
+      rect.mockRestore()
+    }
+  })
+
   it.each(['', 0])(
     'shows the row label instead of a placeholder for key %j',
     (id) => {
@@ -92,7 +120,7 @@ describe('TableSelect', () => {
     ])
     expect(wrapper.find('.popper-content-stub').exists()).toBe(true)
     await wrapper.setProps({ modelValue: ['alpha', 'beta'] })
-    expect(wrapper.findAll('.s-tag')).toHaveLength(2)
+    expect(wrapper.findAll('.s-table-select__tags > .s-tag')).toHaveLength(2)
     await wrapper.findAll('.s-tag__close')[0].trigger('click')
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['beta']])
     await wrapper.get('.s-table-select__clear').trigger('click')
@@ -208,7 +236,11 @@ describe('TableSelect', () => {
       const keys = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string[]
       expect(new Set(keys)).toEqual(new Set(expected))
       await wrapper.setProps({ modelValue: keys })
-      expect(wrapper.findAll('.s-tag').map((tag) => tag.text())).toEqual(
+      expect(
+        wrapper
+          .findAll('.s-table-select__tags > .s-tag')
+          .map((tag) => tag.text()),
+      ).toEqual(
         strategy === 'leaf'
           ? ['A', 'B']
           : strategy === 'parent'

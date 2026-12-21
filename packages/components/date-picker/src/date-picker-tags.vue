@@ -12,7 +12,7 @@ const emit = defineEmits<{ remove: [index: number] }>()
 const ns = useNamespace('date-picker')
 const root = ref<HTMLElement>()
 const measure = ref<HTMLElement>()
-const count = ref(0)
+const count = ref(1)
 const visibleLabels = computed(() => props.labels.slice(0, count.value))
 let observer: ResizeObserver | undefined
 const update = () => {
@@ -55,13 +55,18 @@ onBeforeUnmount(() => {
     <s-tag
       v-for="(label, index) in visibleLabels"
       :key="label"
+      :title="label"
       size="small"
       :shape="shape"
       :closable="!disabled"
       @close="emit('remove', index)"
       >{{ label }}</s-tag
     >
-    <s-tag v-if="labels.length > count" size="small" :shape="shape"
+    <s-tag
+      v-if="labels.length > count"
+      :class="ns.e('tag-count')"
+      size="small"
+      :shape="shape"
       >+{{ labels.length - count }}</s-tag
     >
     <span ref="measure" :class="ns.e('tag-measure')" aria-hidden="true" inert>
