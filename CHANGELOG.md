@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+### 2.8.8 — 2026-12-29
+
 - Upgrade the Vue development, documentation and Playground dependencies to 3.5.48, including the SFC compiler and server renderer. The Vue peer range remains unchanged.
 
 ### 2.8.7 — 2026-12-21
