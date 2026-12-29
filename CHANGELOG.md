@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- Upgrade the Vue development, documentation and Playground dependencies to 3.5.48, including the SFC compiler and server renderer. The Vue peer range remains unchanged.
+
 ### 2.8.7 — 2026-12-21
 
 - Keep the first selected tag visible in Select, Cascader and DatePicker. Long labels truncate on one line with full text on hover. Select can still wrap between tags when folding is disabled.

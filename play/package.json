@@ -8,11 +8,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vue/compiler-sfc": "^3.5.41",
+    "@vue/compiler-sfc": "^3.5.48",
     "postcss": "^8.5.20",
     "postcss-nested": "^7.0.2",
     "sax-design-vue": "workspace:*",
-    "vue": "^3.5.41"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",

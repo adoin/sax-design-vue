@@ -7,6 +7,8 @@ description: Sax Design Vue 版本与变更记录。
 
 ## 未发布
 
+- 将组件库开发环境、文档和 Playground 使用的 Vue、单文件组件编译器与服务端渲染器升级至 3.5.48。组件库的 Vue 兼容版本范围保持不变。
+
 ## 2.8.7
 
 - 修复 Select、Cascader 和 DatePicker 多选时唯一的超长标签只显示为 `+1` 的问题。首项单行省略，悬停可查看全文。Select 关闭折叠时允许不同标签换行。

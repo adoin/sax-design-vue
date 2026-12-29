@@ -20,7 +20,7 @@
     "prismjs": "^1.30.0",
     "sax-design-vue": "workspace:*",
     "sax-design-vue-iconify": "workspace:*",
-    "vue": "^3.5.41",
+    "vue": "^3.5.48",
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
